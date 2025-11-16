@@ -1,10 +1,10 @@
-
 "use client"
 
 import { differenceInDays, isPast, isSameDay, isWithinInterval } from "date-fns";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { useReservation } from "./ReservationContext";
+import { useEffect, useState } from "react";
 
 function isAlreadyBooked(range, datesArr) {
   return (
@@ -17,60 +17,74 @@ function isAlreadyBooked(range, datesArr) {
 }
 
 function DateSelector({settings, cabin, bookedDates}) {
-  const {range ,setRange, resetRange} = useReservation();
+  const {range, setRange, resetRange} = useReservation();
+  const [isMobile, setIsMobile] = useState(false);
 
-  const displayRange = isAlreadyBooked(range, bookedDates)? {} : range;
+  // Detect mobile screen size
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  const displayRange = isAlreadyBooked(range, bookedDates) ? {} : range;
 
   const {regularPrice, discount} = cabin;
   const numNights = differenceInDays(displayRange.to, displayRange.from);
-  const cabinPrice = numNights * (regularPrice-discount);
-
+  const cabinPrice = numNights * (regularPrice - discount);
 
   // SETTINGS
-  const {minBookingLength, maxBookingLength }= settings;
+  const {minBookingLength, maxBookingLength} = settings;
 
   return (
     <div className="flex flex-col justify-between">
-      <DayPicker
-        className="pt-12 place-self-center flex pl-4 "
-        mode="range"
-        selected={displayRange}
-        onSelect={setRange}
-        min={minBookingLength + 1}
-        max={maxBookingLength}
-        fromMonth={new Date()}
-        fromDate={new Date()}
-        toYear={new Date().getFullYear() + 5}
-        captionLayout="dropdown"
-        numberOfMonths={2}
-        disabled={(curDate)=> isPast(curDate) || bookedDates.some((date)=>
-          isSameDay(date, curDate)
-        )}
-      />
+      <div className="overflow-x-auto px-4 sm:px-6 lg:px-8">
+        <DayPicker
+          className="pt-8 sm:pt-12 place-self-center w-full max-w-full"
+          mode="range"
+          selected={displayRange}
+          onSelect={setRange}
+          min={minBookingLength + 1}
+          max={maxBookingLength}
+          fromMonth={new Date()}
+          fromDate={new Date()}
+          toYear={new Date().getFullYear() + 5}
+          captionLayout="dropdown"
+          numberOfMonths={isMobile ? 1 : 2}
+          disabled={(curDate) => isPast(curDate) || bookedDates.some((date) =>
+            isSameDay(date, curDate)
+          )}
+        />
+      </div>
 
-      <div className="flex items-center justify-between px-8 bg-accent-500 text-primary-800 h-[72px]">
-        <div className="flex items-baseline gap-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0 px-4 sm:px-8 py-4 sm:py-0 bg-accent-500 text-primary-800 sm:h-[72px]">
+        <div className="flex flex-wrap items-baseline gap-3 sm:gap-6 w-full sm:w-auto">
           <p className="flex gap-2 items-baseline">
             {discount > 0 ? (
               <>
-                <span className="text-2xl">${regularPrice - discount}</span>
-                <span className="line-through font-semibold text-primary-700">
+                <span className="text-xl sm:text-2xl font-semibold">${regularPrice - discount}</span>
+                <span className="line-through font-semibold text-primary-700 text-sm sm:text-base">
                   ${regularPrice}
                 </span>
               </>
             ) : (
-              <span className="text-2xl">${regularPrice}</span>
+              <span className="text-xl sm:text-2xl font-semibold">${regularPrice}</span>
             )}
-            <span className="">/night</span>
+            <span className="text-sm sm:text-base">/night</span>
           </p>
           {numNights ? (
             <>
-              <p className="bg-accent-600 px-3 py-2 text-2xl">
+              <p className="bg-accent-600 px-2 sm:px-3 py-1 sm:py-2 text-lg sm:text-2xl">
                 <span>&times;</span> <span>{numNights}</span>
               </p>
-              <p>
-                <span className="text-lg font-bold uppercase">Total</span>{" "}
-                <span className="text-2xl font-semibold">${cabinPrice}</span>
+              <p className="flex items-baseline gap-2">
+                <span className="text-sm sm:text-lg font-bold uppercase">Total</span>{" "}
+                <span className="text-xl sm:text-2xl font-semibold">${cabinPrice}</span>
               </p>
             </>
           ) : null}
@@ -78,7 +92,7 @@ function DateSelector({settings, cabin, bookedDates}) {
 
         {range.from || range.to ? (
           <button
-            className="border border-primary-800 py-2 px-4 text-sm font-semibold"
+            className="border border-primary-800 py-2 px-4 text-sm font-semibold hover:bg-accent-600 transition-colors self-end sm:self-auto"
             onClick={() => resetRange()}
           >
             Clear
@@ -90,5 +104,3 @@ function DateSelector({settings, cabin, bookedDates}) {
 }
 
 export default DateSelector;
-
-

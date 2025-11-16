@@ -1,28 +1,26 @@
 
+// Page.js
 import { Suspense } from "react";
 import CabinList from "../_components/CabinList";
 import Spinner from "../_components/Spinner";
 import Filter from "@/starter/components/Filter";
 import ReservationReminder from "../_components/ReservationReminder";
 
-// export const revalidate = 0;
- export const revalidate = 3600;
-
+export const revalidate = 3600;
 
 export const metadata = {
   title: "cabins"
 }
 
 export default function Page({searchParams}) {
-   const filter = searchParams.capacity?? "all";
-  // CHANGE
+  const filter = searchParams.capacity ?? "all";
 
   return (
-    <div>
-      <h1 className="text-4xl mb-5 text-accent-400 font-medium">
+    <div className="px-4 sm:px-6 lg:px-8">
+      <h1 className="text-2xl sm:text-3xl lg:text-4xl mb-4 sm:mb-5 text-accent-400 font-medium">
         Our Luxury Cabins
       </h1>
-      <p className="text-primary-200 text-lg mb-10">
+      <p className="text-primary-200 text-base sm:text-lg mb-6 sm:mb-8 lg:mb-10 leading-relaxed">
         Cozy yet luxurious cabins, located right in the heart of the Italian
         Dolomites. Imagine waking up to beautiful mountain views, spending your
         days exploring the dark forests around, or just relaxing in your private
@@ -31,17 +29,14 @@ export default function Page({searchParams}) {
         to paradise.
       </p>
 
-      <div className="flex justify-end mb-8">
+      <div className="flex justify-end mb-6 sm:mb-8">
         <Filter/>
       </div>
 
       <Suspense fallback={<Spinner />} key={filter}>
-        <CabinList filter ={filter}/>
+        <CabinList filter={filter}/>
         <ReservationReminder/>
       </Suspense>
     </div>
   );
 }
-
-
-//Manual revalidation -> revalidate path and tag time base revalidation-> revalidate with time interval
